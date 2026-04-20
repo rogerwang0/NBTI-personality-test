@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NBTI 神经科学研究生人格测试</title>
+  <style>
+    :root {
+      --bg: #f0f4f8;
+      --panel: #ffffff;
+      --text: #1a202c;
+      --muted: #718096;
+      --line: #e2e8f0;
+      --soft: #ebf4ff;
+      --accent: #4299e1;
+      --accent-strong: #2b6cb0;
+      --shadow: 0 10px 30px rgba(43, 108, 176, 0.08);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .shell { max-width: 800px; margin: 0 auto; padding: 20px 16px 60px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 30px;
+    }
+    h1 { font-size: clamp(24px, 5vw, 42px); line-height: 1.2; letter-spacing: -0.02em; margin-top: 0; color: var(--accent-strong); }
+    p { line-height: 1.7; color: var(--muted); }
+    
+    button {
+      border: 0; cursor: pointer; transition: all .2s ease; font: inherit;
+      padding: 14px 24px; border-radius: 12px; font-weight: bold;
+    }
+    button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(43, 108, 176, 0.2); }
+    button:disabled { cursor: not-allowed; opacity: 0.5; transform: none; box-shadow: none; }
+    .btn-primary { background: var(--accent-strong); color: #fff; }
+    .btn-secondary { background: #fff; color: var(--accent-strong); border: 1px solid var(--accent-strong); }
+    
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 14px; color: var(--muted); }
+    .progress-bar { flex: 1; height: 8px; background: var(--line); border-radius: 4px; margin-right: 15px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent-strong); width: 0%; transition: width 0.3s ease; }
+
+    .question { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px dashed var(--line); }
+    .question-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--text); }
+    .options { display: grid; gap: 12px; }
+    .option {
+      display: flex; align-items: flex-start; padding: 14px; border-radius: 10px;
+      border: 1px solid var(--line); background: #fdfdfd; cursor: pointer; transition: all 0.2s;
+    }
+    .option:hover { border-color: var(--accent); background: var(--soft); }
+    .option input { margin-top: 4px; margin-right: 12px; accent-color: var(--accent-strong); }
+
+    .result-header { text-align: center; margin-bottom: 30px; }
+    .type-code { font-size: 48px; font-weight: 900; color: var(--accent-strong); margin-bottom: 5px; }
+    .type-name { font-size: 24px; font-weight: bold; color: var(--text); margin-bottom: 10px; }
+    .type-intro { font-size: 18px; font-style: italic; color: var(--muted); margin-bottom: 20px; }
+    .match-badge { display: inline-block; padding: 6px 12px; background: var(--soft); color: var(--accent-strong); border-radius: 20px; font-size: 14px; font-weight: bold; }
+    
+    .desc-box { background: #f8fafc; border-left: 4px solid var(--accent-strong); padding: 16px 20px; border-radius: 0 8px 8px 0; margin-bottom: 30px; color: #2d3748; }
+    
+    .dim-grid { display: grid; grid-template-columns: 1fr; gap: 15px; margin-bottom: 30px; }
+    .dim-card { border: 1px solid var(--line); border-radius: 10px; padding: 15px; }
+    .dim-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 8px; font-size: 14px; }
+    .dim-score { color: var(--accent-strong); }
+    .dim-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    @media (min-width: 600px) {
+      .dim-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="shell">
+  <section id="intro" class="screen active card">
+    <h1>NBTI 测试<br><span style="font-size: 0.6em; color: var(--muted);">神经科学研究生人格指标</span></h1>
+    <p>MBTI已经过时，欢迎来到残酷的科研世界。</p>
+    <p>在这个充满了 P 值、抗体、小鼠哀嚎和报错代码的宇宙里，你究竟是坚守信念的 CNS 狂徒，是疯狂制造阳性数据的撤稿犯，还是已经彻底麻木的鼠人？</p>
+    <p>完成以下 25 道灵魂拷问，系统将根据 15 个科研专属维度，对你的实验室灵魂进行终极审判。</p>
+    <div style="margin-top: 30px;">
+      <button id="startBtn" class="btn-primary">接受审判</button>
+    </div>
+  </section>
+
+  <section id="test" class="screen card">
+    <div class="topbar">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div id="progressText">0 / 25</div>
+    </div>
+    <div id="questionContainer"></div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+      <span id="hintText" style="font-size: 12px; color: var(--muted);">请完成所有题目才能提交。</span>
+      <button id="submitBtn" class="btn-primary" disabled>查看分析报告</button>
+    </div>
+  </section>
+
+  <section id="result" class="screen card">
+    <div class="result-header">
+      <div style="font-size: 12px; font-weight: bold; letter-spacing: 2px; color: var(--muted); margin-bottom: 10px;" id="resultAlert">第一科研人格画像</div>
+      <div class="type-code" id="resCode">CODE</div>
+      <div class="type-name" id="resName">调包侠</div>
+      <div class="type-intro" id="resIntro">“MATLAB报错？换Ubuntu跑啊。”</div>
+      <div class="match-badge" id="resMatch">匹配度 95%</div>
+    </div>
+    <div class="desc-box" id="resDesc">描述文本</div>
+    
+    <h3 style="font-size: 18px; margin-bottom: 15px;">15 维度雷达剖析</h3>
+    <div class="dim-grid" id="dimContainer"></div>
+
+    <div style="text-align: center; margin-top: 30px;">
+      <button id="restartBtn" class="btn-secondary">重新评估</button>
+    </div>
+  </section>
+</div>
+
+<script>
+  // 15 维度定义
+  const dimensionMeta = {
+    S1: '自我定位 (自卑 ↔ 自信)', S2: '科研目标 (毕业 ↔ 顶刊)', S3: '技术偏好 (湿实验 ↔ 干实验)',
+    E1: '数据情感 (畏惧 ↔ 狂热)', E2: '动物共情 (行刑者 ↔ 鼠人)', E3: '仪器依赖 (随性 ↔ 强迫)',
+    A1: '学术批判 (盲从 ↔ 喷子)', A2: '实验灵活度 (死板 ↔ 玄学)', A3: '爆肝耐受力 (早睡 ↔ 通宵)',
+    Ac1: '排错策略 (摆烂 ↔ 极客)', Ac2: '论文写作 (便秘 ↔ 代笔)', Ac3: '死线执行 (拖延 ↔ 冲刺)',
+    So1: '合作边界 (社恐 ↔ 社牛)', So2: '组会状态 (装死 ↔ 战神)', So3: '导生关系 (躲避 ↔ 称兄道弟)'
+  };
+
+  // 15 维度 L/M/H 解析
+  const DIM_EXPLANATIONS = {
+    S1: { L: "严重冒名顶替综合征，觉得自己的data全是运气。", M: "顺风吹牛，逆风想退学。", H: "坚信自己是诺贝尔奖的遗珠。" },
+    S2: { L: "只想赶紧水篇小文章毕业，放过自己。", M: "在“发顶刊”和“赶紧走人”之间反复横跳。", H: "宁可延毕也要把故事圆满，目标直指CNS。" },
+    S3: { L: "浸泡在福尔马林和抗体里的纯粹Wet Lab打工人。", M: "能跑胶也能跑脚本，干湿结合的六边形战士。", H: "彻底拥抱终端和服务器，拒绝一切会弄脏手的生物操作。" },
+    E1: { L: "看到阳性结果第一反应是：是不是我刚才哪里加错药了？", M: "先高兴三分钟，然后开始担心无法重复。", H: "只要p<0.05，天王老子来了这也是真理！" },
+    E2: { L: "冷酷的行刑者，处理小鼠如同一条没有感情的流水线。", M: "偶尔会为牺牲的小生命默哀半秒钟。", H: "已经和行为箱里的小白鼠产生了跨物种的精神链接。" },
+    E3: { L: "啥仪器都能用，国产离心机也能摇出风采。", M: "有自己习惯的工位，但被占了也能忍。", H: "显微镜必须是那一台，焦距必须是那个参数，参数不对直接罢工。" },
+    A1: { L: "看文献犹如看圣旨，觉得大佬写的都是对的。", M: "保持警惕，偶尔在心里吐槽两句。", H: "万物皆可喷。顶级神刊在你眼里也是“灌水垃圾”。" },
+    A2: { L: "哪怕Protocol上写等待5.00分钟，也绝对不会在4分59秒时动手。", M: "会根据当天的室温和心情进行战术微调。", H: "说明书？那只是建议！加试剂全靠玄学直觉。" },
+    A3: { L: "一到晚上十点大脑自动断电，绝不熬夜做实验。", M: "偶尔为了收时间点通宵，第二天废掉一整天。", H: "深夜才是你思维最活跃、也是仪器没人抢的黄金时段。" },
+    Ac1: { L: "遇到报错，第一反应是双手离开键盘放空。", M: "复制粘贴给AI碰运气，改不好就求救。", H: "不修好报错誓不罢休，深扒底层代码甚至指责软件写得烂。" },
+    Ac2: { L: "写Discussion比割肉还疼，半天憋不出一段话。", M: "靠着缝合文献和东拼西凑艰难推进。", H: "写故事带师，善用AI，能把阴性结果吹出花来。" },
+    Ac3: { L: "没到组会前一晚绝对不会打开PPT。", M: "有计划，但通常会因为手滑或老鼠不配合而破产。", H: "极强的推进力，立志要在春节前把文章投出去绝不拖延。" },
+    So1: { L: "宁可自己花钱买抗体，也不好意思去隔壁实验室借。", M: "能社交，但仅限于“哥，借个PBS”。", H: "社交恐怖分子，能打听到全楼的闲言碎语和实验秘籍。" },
+    So2: { L: "组会上永远坐在最角落，祈祷老板不要cue到自己。", M: "正常汇报，不抢风头也不至于当哑巴。", H: "组会战神，不管是汇报还是提问都极具攻击性。" },
+    So3: { L: "和老板玩躲猫猫，远远看见老板就拐进厕所避险。", M: "维持着表面上的和平与敬畏。", H: "已经和老板混成了平起平坐的合伙人，甚至敢催老板改论文。" }
+  };
+
+  // 20 种人格库 (19标准 + 1隐藏)
+  const TYPE_LIBRARY = {
+    "MICE": { cn: "鼠人", intro: "吱吱，吱吱吱？", desc: "你已经与小鼠相伴太久，连内心也蜕变成了小鼠的形状。你期望着每天晚上从鼠笼里醒来，被拎进行为箱按压杆。直到有一天，你的心脏挨了一针，你变成了压在玻片中的脑片，Excel中的数据。" },
+    "DEAD": { cn: "死者", intro: "我，还活着吗？", desc: "长时间的实验已将你折磨得毫无生气。你比谁都熟悉 protocol 的每一个步骤、膜片钳的每一个尖峰，然而，无数的 ns 早就让你对一切毫无兴趣。你超越了阳性结果的欲望，是实验室里的终极贤者。" },
+    "CNS!": { cn: "顶刊狂", intro: "不发CNS，毋宁死。", desc: "你对影响因子有极端的原教旨主义信仰。低于10分的期刊在你眼里是对科学的亵渎，你宁愿把数据烂在硬盘里，也不愿投给那些“平庸”的子刊。你的口头禅是：这图排版不行，拿去投Cell人家看都不看。" },
+    "CODE": { cn: "调包侠", intro: "MATLAB报错？换Ubuntu跑啊。", desc: "你可能已经半年没摸过活体小鼠了。你的精神肉体完全与 Linux 终端绑定。当别人在为小鼠打架发愁时，你正在为了 DeepLabCut 里的追踪插值算法，或是解决一行存在非ASCII字符的代码而抓狂。你是实验室的赛博网管。" },
+    "VIVO": { cn: "双光客", intro: "快看！这颗细胞它闪了！", desc: "你的颅窗打得比米其林大厨切的松露还薄还透。你对动物死后的组织毫无兴趣，你只在乎活生生的大脑里那些绿色的荧光闪烁。你的日常就是盯着屏幕上的钙信号发呆，坚信那些闪烁的像素点里藏着宇宙的真理。" },
+    "STSC": { cn: "测序暴发户", intro: "没有什么是砸钱测序解决不了的。", desc: "你可能不懂什么叫动作电位，但你绝对懂 t-SNE 和 UMAP。你是实验室里的碎钞机，单细胞转录组是你解决一切问题的万能钥匙。虽然你也不知道找到这些细胞亚型到底有什么生理意义，但只要聚类图颜色够鲜艳，这篇烂文章就还有救。" },
+    "GLIA": { cn: "胶质神教", intro: "神经元？那只是胶质细胞的宠物。", desc: "你受够了神经元霸占了神经科学90%的版面。你坚信星形胶质细胞和小胶质细胞才是决定大脑生死的幕后黑手。在组会上，只要有人忽略了胶质细胞的作用，你就会毫不留情地提出质疑，你是对抗神经元中心主义的孤胆英雄。" },
+    "PLOT": { cn: "绘图狗", intro: "只要小提琴图够好看，哪怕没差异也能发。", desc: "数据只是你艺术创作的颜料。你可以在 Scanpy 里花5个小时微调提琴图的配色和审美，只为得到一张完美无瑕的 PDF。科研对你来说，本质上是一场平面设计大赛。" },
+    "COCU": { cn: "切片人", intro: "Z轴轴向拉长了？我去调一下折射率补偿。", desc: "你和你的超发光片层扫描显微镜结为了连理。你习惯了暗室里只有激光源亮起的生活，外面的阳光对你来说太过刺眼。切片、透明化、上机，是你神圣的每日三部曲。" },
+    "EPHY": { cn: "电工", intro: "安静！别关门！膜片钳进噪音了！", desc: "电生理学家的世界极其脆弱，任何一丝震动或电磁干扰都会让你崩溃。你坐在防震台上，像一个在狂风巨浪中走钢丝的杂技演员，死死盯着屏幕上那个微弱的尖峰电位。" },
+    "CTRL": { cn: "对照组", intro: "我的人生就像注射了Saline一样平庸。", desc: "你总觉得自己是别人 PhD 生涯里的 NPC。你没有高大上的干预手段，你就是那个为了验证别人假设而存在的 Vehicle 对照。安全，稳定，但毫无波澜。" },
+    "NSNS": { cn: "非显著者", intro: "p=0.051，我的心碎成了0.051瓣。", desc: "你身带一种让所有数据趋于平庸的诅咒。不管多么完美的造模，到你手里都会失去表型。你每天都在 p 值的边缘反复横跳，试图用排异法拯救你岌岌可危的毕业论文。" },
+    "OPTO": { cn: "追光者", intro: "要有光！而且必须是473nm的蓝光！", desc: "你患有严重的“光遗传依赖症”。遇到任何行为学表型，你的第一反应就是插根光纤进去照一照。在你看来，这世界上没有什么是 20Hz 脉冲光解决不了的。如果有，那就加大功率。" },
+    "REVY": { cn: "审稿人", intro: "结论过于草率，建议补充离体电生理。", desc: "你天生自带 Reviewer 2 的尖酸刻薄气场。在组会上，你是最让人闻风丧胆的提问机器。你能在别人的完美逻辑里挑出最致命的刺，虽然你自己的实验也八字还没一撇。" },
+    "CAFE": { cn: "美式血脉", intro: "没有咖啡因，大脑就没有动作电位。", desc: "你的静息电位比常人低 20mV，必须靠过量的冰美式才能达到去极化阈值。你的血液里流淌着浓缩咖啡，心率图看起来就像癫痫发作的脑电波。" },
+    "OOPS": { cn: "手滑党", intro: "卧槽，塑料头件被我弄断了！", desc: "你拥有毁灭昂贵耗材的特异功能。不管是价值千金的抗体、极其脆弱的尼龙头件，还是刚花了一周时间建好的造模鼠，都能在你看似随意的操作下灰飞烟灭。" },
+    "PIPI": { cn: "赛博导师", intro: "老板去开会了，实验室现在我说了算。", desc: "作为一名老博士，你承担了远超你津贴水平的责任。带新生、修仪器、买耗材、改论文。你活成了你最讨厌的样子——一个小号的 PI。" },
+    "KILL": { cn: "断头台", intro: "手起刀落，为了科学。", desc: "曾经你也是个连小鼠打架都会心疼的白莲花。如今，你在脱颈处死时连眼睛都不眨一下。你切下海马体的手法如同米其林大厨切三文鱼般精准冷酷。" },
+    "FUCK": { cn: "暴躁哥", intro: "冰冻切片机又他妈卡住了！", desc: "实验室里的活体高压锅。实验失败时，你会爆发出一串震碎玻璃的C语言。你的暴躁不是针对某个人，而是针对这个充满了熵增和不确定性的该死的宇宙。" },
+    "FAKE": { cn: "撤稿犯", intro: "只要P图技术好，没有过不了的预答辩。", desc: "【隐藏人格触发】在“Publish or Perish”的重压下，你选择了最黑暗的道路。你的Photoshop技术远超移液技术，精通剔除离群值与拼接WB条带。你是游走在撤稿边缘的亡命之徒，PubPeer上的打假猎人正在看着你。" }
+  };
+
+  // 生成的模拟特征指纹图谱，用于计算距离
+  const NORMAL_TYPES = [
+    { code: "MICE", pattern: "LLLLHLLLLLLLLLL" },
+    { code: "DEAD", pattern: "LLMMLMMLLLMMMLL" },
+    { code: "CNS!", pattern: "HHHHHMMHHHHLHHH" },
+    { code: "CODE", pattern: "MMHMMMLLLHHHMLM" },
+    { code: "VIVO", pattern: "MHLMHMLLMMMLLLM" },
+    { code: "STSC", pattern: "HHLHLLMMMMMHMLL" },
+    { code: "GLIA", pattern: "HMLMLMHMMHMMHML" },
+    { code: "PLOT", pattern: "MMHHLMMLMMHHMLL" },
+    { code: "COCU", pattern: "MMLMLHMLMMLMMLL" },
+    { code: "EPHY", pattern: "MMLMHLMMLMLMMLL" },
+    { code: "CTRL", pattern: "LLMMMLMLLLLMLLL" },
+    { code: "NSNS", pattern: "LLMMLLLLMLLLLML" },
+    { code: "OPTO", pattern: "MHMHMHMMMMMMMMM" },
+    { code: "REVY", pattern: "HHMLLMHLMLHHLHH" },
+    { code: "CAFE", pattern: "MMMMMLMMHMMHMMM" },
+    { code: "OOPS", pattern: "LLMLLLMLMLLLLML" },
+    { code: "PIPI", pattern: "HHMMMMMMMHHMHHH" },
+    { code: "KILL", pattern: "MMMLLLMMMMLMLLL" },
+    { code: "FUCK", pattern: "HMHLLLHLHHHHHMM" }
+  ];
+
+  // 25道题库
+  const questionsData = [
+    { id: 'q1', dim: 'A1', text: '你在某次文献阅读中，看到了一篇发表在顶级神经科学期刊（如 Neuron）上的文章，发现它的核心行为学设计存在明显漏洞。你的第一反应是：', options: [{label:'大佬能发在Neuron肯定有原因，估计是我没看懂。',v:1}, {label:'心里吐槽，但转念一想现在好文章其实多多少少都在水。',v:2}, {label:'简直是垃圾期刊！这图怎么过审的？我以后审稿绝不放过！',v:3}] },
+    { id: 'q2', dim: 'Ac1', text: '你在跑数据时，程序突然崩溃，弹出一堆关于环境变量的红字错误。你会：', options: [{label:'两眼一黑，关闭电脑，去楼下买杯咖啡逃避现实。',v:1}, {label:'把报错扔给AI碰运气，改不好就在师门群里求救。',v:2}, {label:'自己打开底层源码逐行排查，不把bug彻底修好誓不罢休。',v:3}] },
+    { id: 'q3', dim: 'S3', text: '如果让你自由选择接下来三个月的核心工作内容，你会毫不犹豫地选择：', options: [{label:'在暗室里用冰冻切片机狂切脑片，或者做膜片钳记录。',v:1}, {label:'一半时间造模手术，一半时间分析行为学视频。',v:2}, {label:'坐在电脑前敲代码跑数据，画出极具美感的高级图表。',v:3}] },
+    { id: 'q4', dim: 'So2', text: '明天就是实验室大组会了，你过去一个月的数据全是阴性结果（ns）。今晚你会：', options: [{label:'极度焦虑彻夜难眠，觉得自己是废物，PPT做得磕磕巴巴。',v:1}, {label:'硬着头皮把阴性数据放上去，准备好被老板疯狂输出。',v:2}, {label:'化腐朽为神奇！从玄学的角度长篇大论分析阴性的重大意义。',v:3}] },
+    { id: 'q5', dim: 'S2', text: '老板找你谈话：“你现在的数据发个5分的杂志就能毕业，但若延毕两年补实验，有望冲Cell。” 你怎么选？', options: [{label:'赶紧发文章放我走吧！我一天都不想多待了！',v:1}, {label:'非常纠结，既舍不得顶刊的诱惑，又害怕延毕沉没成本。',v:2}, {label:'当然选延毕冲Cell！不发顶刊跟咸鱼有什么区别？',v:3}] },
+    { id: 'q6', dim: 'E2', text: '今天是残酷的清笼日，你需要一次性脱颈处死30只超龄老鼠。此时你的心理状态是：', options: [{label:'手起刀落，内心毫无波澜，宛如一条没有感情的流水线。',v:1}, {label:'觉得烦躁疲惫，但这是protocol一部分，麻木地完成。',v:2}, {label:'心里一紧，操作时甚至不敢看它们的眼睛，默默道歉。',v:3}] }, // 注意这里V值的逻辑，高分为鼠人共情
+    { id: 'q7', dim: 'A2', text: '抗体需在 4°C 孵育过夜。但现在已经是晚上10点，你想早点回宿舍。你会：', options: [{label:'严格遵守，乖乖放进冰箱明天再洗。',v:1}, {label:'稍微改一下，室温孵育3个小时感觉也差不多？',v:2}, {label:'直接放进37°C摇床猛摇半小时！科学就是用来打破常规的！',v:3}] },
+    { id: 'q8', dim: 'So3', text: '去食堂吃饭，突然发现老板一个人坐在角落。此时你的反应：', options: [{label:'瞬间触发战逃反应，端着盘子绕到五十米外背对着他吃。',v:1}, {label:'尴尬地打个招呼，然后迅速找个不远不近的地方坐下。',v:2}, {label:'直接坐老板对面：“导儿，今天吃红烧肉啊？顺便聊聊课题…”',v:3}] },
+    { id: 'q9', dim: 'Ac3', text: 'SfN年会摘要提交截止日期还有48小时。你的状态是：', options: [{label:'刚刚新建了一个空白文档。',v:1}, {label:'主体写完了，正在疯狂调整字数和格式。',v:2}, {label:'两周前就写完并让老板润色好了，现在正在喝茶。',v:3}] },
+    { id: 'q10', dim: 'E3', text: '发现上一个人用完共聚焦显微镜没有把油镜擦干净。你会：', options: [{label:'无所谓了，就着他的油接着看吧。',v:1}, {label:'暗骂对方没素质，自己默默拿纸清理干净。',v:2}, {label:'暴怒！在群里疯狂艾特全员，必须把凶手揪出来！',v:3}] },
+    { id: 'q11', dim: 'A3', text: '做完一整天高强度实验，晚上11点回到宿舍，你通常会：', options: [{label:'洗个澡倒头就睡，大脑已进入不应期。',v:1}, {label:'刷一小时短视频，麻痹神经然后再睡。',v:2}, {label:'突然精神焕发！打开电脑开始处理数据，深夜才是黄金时间！',v:3}] },
+    { id: 'q12', dim: 'S1', text: '师弟跑来两眼放光地说：“师兄/姐你的课题好厉害，感觉能发大文章！” 你的内心活动是：', options: [{label:'苦笑。他根本不知道我的数据全是一坨屎。',v:1}, {label:'谢谢夸奖，但其实前面还有无数个坑等着我填。',v:2}, {label:'那必须的，我这个机制做出来绝对是领域标杆。',v:3}] },
+    { id: 'q13', dim: 'Ac2', text: '面对空白Word文档，你需要写Introduction。你的策略是：', options: [{label:'发呆三天，敲下两句又删掉，陷入严重的文字便秘。',v:1}, {label:'下载50篇经典文献，逐句摘抄高频词汇，严谨缝合。',v:2}, {label:'大纲扔给AI生成初稿后自己润色，主打赛博代笔。',v:3}] },
+    { id: 'q14', dim: 'So1', text: '发现常用的二抗用光了，新买得等两周。你会：', options: [{label:'绝望终止实验。两周就两周，不好意思敲其他实验室的门。',v:1}, {label:'在楼层“科研互助群”发消息问有没有人能借一点。',v:2}, {label:'推开隔壁PI实验室的门，跟里面的博后称兄道弟顺走一管。',v:3}] },
+    { id: 'q15', dim: 'S3', text: '导师中了500万经费，问实验室添置点什么。你脱口而出：', options: [{label:'最新冰冻切片机！顶级电泳仪！高配抗体！',v:1}, {label:'高端动物行为视频追踪系统和精密脑立体定位仪。',v:2}, {label:'带4090显卡的工作站！几百TB的NAS服务器！',v:3}] },
+    { id: 'q16', dim: 'E3', text: '你御用的PCR仪被占了4小时，旁边有台旧的空着。你会：', options: [{label:'直接用旧的，不就是烧开水控温吗。',v:1}, {label:'用了旧的，但一直担心升降温速率毁了引物。',v:2}, {label:'绝对不用！我的样本认床！不是那台跑的数据我不信。',v:3}] },
+    { id: 'q17', dim: 'A2', text: '说明书极其严厉加粗：“Vortex震荡EXACTLY 15秒”。你会：', options: [{label:'随手怼一会儿，混匀就行，时间是个虚无概念。',v:1}, {label:'心里默数个15下差不多。',v:2}, {label:'手机秒表调出来，精确掐表到15.0秒停下。',v:3}] }, // 越严谨A2得分越低(死板), 这里倒转一下: v1高灵活
+    { id: 'q18', dim: 'So2', text: '讲座上，某同学的数据推翻了你的假设，且你看出他分析有问题。你会：', options: [{label:'吓出一身冷汗一言不发，回去把自己实验重复5遍怀疑人生。',v:1}, {label:'在Q&A环节委婉提问：“对照组设置可能有些许偏倚…”',v:2}, {label:'当场火力全开打断：“N只有4？未校正T检验？结论根本不成立！”',v:3}] },
+    { id: 'q19', dim: 'A3', text: '凌晨2点，极其难约的双光子显微镜空出来了。你的反应是：', options: [{label:'我已经深度睡眠了。CNS再好也不值得猝死。',v:1}, {label:'极其痛苦地爬起来去实验室，因为白天抢不到。',v:2}, {label:'双眼冒金光！凌晨没震动干扰电网最稳，至福时刻！',v:3}] },
+    { id: 'q20', dim: 'Ac1', text: '做了半个月的EEG手术，老鼠醒来疯狂挠头把电极全挠掉了。你会：', options: [{label:'崩溃大哭，找老板哭诉说这个模型做不了。',v:1}, {label:'问高年级师兄师姐是怎么固定头件的，抄一下手法。',v:2}, {label:'化身赛博木匠！买工业胶硬核改装3D打印防抓帽！',v:3}] },
+    { id: 'q21', dim: 'So3', text: '周五晚上11点看剧，导师突然微信：“那个分析图跑出来了吗？”你会：', options: [{label:'心率飙升至140，假装睡了，决定周一早上再回。',v:1}, {label:'诚惶诚恐回复：“导儿，有点bug我周末加个班搞定。”',v:2}, {label:'秒回：“刚发邮箱！快看我刚刷到的Reviewer笑话图哈哈。”',v:3}] },
+    { id: 'q22', dim: 'S1', text: '夜深人静时，你是如何看待自己的科研工作的？', options: [{label:'我就是无情的移液器按压机器，制造毫无用处的生物垃圾。',v:1}, {label:'虽然微不足道，但我正在为人类知识库添砖加瓦。',v:2}, {label:'如果不能揭示生命科学终极奥秘，那这书读得毫无意义。',v:3}] },
+    { id: 'q23', dim: 'E2', text: '听到动物房里传来小鼠“吱吱”的激烈打架声，你的反应是：', options: [{label:'“闭嘴！你们这群耗材吵死我了！”',v:1}, {label:'叹气，觉得气味难闻只想赶紧走人。',v:2}, {label:'“天呐别打了！社会压力会破坏皮质酮基线的别毁了我课题！”',v:3}] }, // 鼠人共情
+    
+    // 隐藏触发题
+    { id: 'q24_fake', dim: 'E1', special: true, text: '【关键抉择】两组数据跑T-test发现 p=0.052，就差一点点。你会：', options: [{label:'心如死灰，接受现实，记为没有显著差异。',v:1}, {label:'再抓两只老鼠补一波，祈祷扩大样本量能把p值压下去。',v:2}, {label:'以“状态不好”为由剔除一只对照组小鼠(Outlier removal)，p<0.05完美！',v:3}] },
+    { id: 'q25_fake', dim: 'A1', special: true, text: '【关键抉择】关于Western Blot条带排版，你认同哪种做法？', options: [{label:'必须呈现原始整膜，哪怕背景很脏有杂带。',v:1}, {label:'适当调整整体亮度和对比度，让结果清晰。',v:2}, {label:'大趋势对就行，不同胶剪拼在一起怎么了？科研需要“美化”。',v:3}] }
+  ];
+
+  let answers = {};
+  
+  // 随机打乱数组
+  function shuffle(array) {
+    let arr = [...array];
+    for(let i=arr.length-1; i>0; i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  const shuffledQuestions = shuffle(questionsData);
+
+  function renderQuestions() {
+    const container = document.getElementById('questionContainer');
+    container.innerHTML = '';
+    
+    shuffledQuestions.forEach((q, idx) => {
+      const qDiv = document.createElement('div');
+      qDiv.className = 'question';
+      qDiv.innerHTML = `
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Q${idx+1} · ${dimensionMeta[q.dim].split(' ')[0]}</div>
+        <div class="question-title">${q.text}</div>
+        <div class="options">
+          ${q.options.map((opt, i) => `
+            <label class="option">
+              <input type="radio" name="${q.id}" value="${opt.v}" onchange="selectOption('${q.id}', ${opt.v})">
+              <span>${['A','B','C'][i]}. ${opt.label}</span>
+            </label>
+          `).join('')}
+        </div>
+      `;
+      container.appendChild(qDiv);
+    });
+  }
+
+  window.selectOption = function(qId, val) {
+    answers[qId] = val;
+    const answeredCount = Object.keys(answers).length;
+    const total = shuffledQuestions.length;
+    
+    document.getElementById('progressText').innerText = `${answeredCount} / ${total}`;
+    document.getElementById('progressFill').style.width = `${(answeredCount/total)*100}%`;
+    
+    if(answeredCount === total) {
+      document.getElementById('submitBtn').disabled = false;
+      document.getElementById('hintText').innerText = "可以提交灵魂了。";
+    }
+  };
+
+  function sumToLevel(score) {
+    if(score <= 1.5) return 'L';
+    if(score <= 2.5) return 'M';
+    return 'H';
+  }
+  
+  function levelToNum(lvl) { return {L:1, M:2, H:3}[lvl]; }
+
+  function calculateResult() {
+    // 检查 FAKE 触发 (必须两道隐藏题都选了造假选项)
+    const isFake = (answers['q24_fake'] === 3 && answers['q25_fake'] === 3);
+
+    // 计算各维度均分
+    let scores = {};
+    let counts = {};
+    Object.keys(dimensionMeta).forEach(d => { scores[d]=0; counts[d]=0; });
+    
+    shuffledQuestions.forEach(q => {
+      scores[q.dim] += answers[q.id];
+      counts[q.dim]++;
+    });
+
+    let userVector = '';
+    const dimsOrder = ['S1','S2','S3','E1','E2','E3','A1','A2','A3','Ac1','Ac2','Ac3','So1','So2','So3'];
+    let levels = {};
+    
+    dimsOrder.forEach(d => {
+      let avg = counts[d] > 0 ? scores[d]/counts[d] : 2; 
+      levels[d] = sumToLevel(avg);
+      userVector += levels[d];
+    });
+
+    let bestMatch = null;
+    let minDistance = 999;
+    
+    NORMAL_TYPES.forEach(type => {
+      let dist = 0;
+      for(let i=0; i<15; i++) {
+        dist += Math.abs(levelToNum(userVector[i]) - levelToNum(type.pattern[i]));
+      }
+      if(dist < minDistance) {
+        minDistance = dist;
+        bestMatch = type;
+      }
+    });
+
+    let matchPercent = Math.max(0, Math.round((1 - minDistance/30)*100));
+    let finalTypeObj = TYPE_LIBRARY[bestMatch.code];
+    finalTypeObj.code = bestMatch.code;
+
+    if(isFake) {
+      finalTypeObj = TYPE_LIBRARY["FAKE"];
+      finalTypeObj.code = "FAKE";
+      document.getElementById('resultAlert').innerText = "⚠️ 学术不端警报激活";
+      document.getElementById('resultAlert').style.color = "red";
+      document.getElementById('resMatch').innerText = "匹配度 100% · PubPeer重点关注对象";
+      document.getElementById('resMatch').style.background = "#fff5f5";
+      document.getElementById('resMatch').style.color = "#e53e3e";
+      document.getElementById('resCode').style.color = "#e53e3e";
+    } else {
+      document.getElementById('resultAlert').innerText = "第一科研人格画像";
+      document.getElementById('resultAlert').style.color = "var(--muted)";
+      document.getElementById('resMatch').innerText = `基础匹配度 ${matchPercent}%`;
+      document.getElementById('resMatch').style.background = "var(--soft)";
+      document.getElementById('resMatch').style.color = "var(--accent-strong)";
+      document.getElementById('resCode').style.color = "var(--accent-strong)";
+    }
+
+    document.getElementById('resCode').innerText = finalTypeObj.code;
+    document.getElementById('resName').innerText = finalTypeObj.cn;
+    document.getElementById('resIntro').innerText = `“${finalTypeObj.intro}”`;
+    document.getElementById('resDesc').innerText = finalTypeObj.desc;
+
+    // 渲染雷达剖析
+    const dimContainer = document.getElementById('dimContainer');
+    dimContainer.innerHTML = '';
+    dimsOrder.forEach(d => {
+      const lvl = levels[d];
+      dimContainer.innerHTML += `
+        <div class="dim-card">
+          <div class="dim-header">
+            <span>${dimensionMeta[d]}</span>
+            <span class="dim-score">${lvl}</span>
+          </div>
+          <div class="dim-desc">${DIM_EXPLANATIONS[d][lvl]}</div>
+        </div>
+      `;
+    });
+
+    switchScreen('result');
+    window.scrollTo(0,0);
+  }
+
+  function switchScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    answers = {};
+    renderQuestions();
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('progressText').innerText = '0 / 25';
+    switchScreen('test');
+    window.scrollTo(0,0);
+  });
+
+  document.getElementById('submitBtn').addEventListener('click', calculateResult);
+  document.getElementById('restartBtn').addEventListener('click', () => switchScreen('intro'));
+
+</script>
+</body>
+</html>
